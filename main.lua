@@ -1,5 +1,5 @@
 -- ============================================================
--- Voleibol 🏐 - Painel Premium (Design Melhorado)
+-- Voleibol 🏐 - Painel Moderno (Design Refinado)
 -- ============================================================
 
 local Players = game:GetService("Players")
@@ -16,14 +16,14 @@ local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 -- CONFIGURAÇÕES DE DESIGN
 -- ============================================================
 local CONFIG = {
-    PanelSize = Vector2.new(220, 280),
-    PanelColor = Color3.fromRGB(18, 18, 24),       -- Fundo mais escuro
-    HeaderColor = Color3.fromRGB(28, 28, 38),      -- Cabeçalho contrastante
-    AccentColor = Color3.fromRGB(0, 170, 255),     -- Azul Neon
-    ToggleOnColor = Color3.fromRGB(0, 255, 127),   -- Verde Esmeralda
-    ToggleOffColor = Color3.fromRGB(50, 50, 65),   -- Cinza escuro
-    TextColor = Color3.fromRGB(255, 255, 255),     -- Branco Puro
-    TextSecondary = Color3.fromRGB(160, 160, 175), -- Cinza claro para subtítulos
+    PanelSize = Vector2.new(230, 290),
+    PanelColor = Color3.fromRGB(20, 20, 25),
+    HeaderColor = Color3.fromRGB(30, 30, 38),
+    AccentColor = Color3.fromRGB(88, 101, 242), -- Azul Discord
+    ToggleOnColor = Color3.fromRGB(0, 200, 120),
+    ToggleOffColor = Color3.fromRGB(60, 60, 75),
+    TextColor = Color3.fromRGB(255, 255, 255),
+    TextSecondary = Color3.fromRGB(160, 160, 170),
     MaxDistance = 6,
     MinDistance = 0.1,
     Step = 0.1,
@@ -38,51 +38,30 @@ ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.Parent = PlayerGui
 
--- Sombra do Painel
-local Shadow = Instance.new("ImageLabel")
-Shadow.Name = "Shadow"
-Shadow.AnchorPoint = Vector2.new(0.5, 0.5)
-Shadow.Size = UDim2.new(1, 40, 1, 40)
-Shadow.Position = UDim2.new(0.5, 0, 0.5, 0)
-Shadow.BackgroundTransparency = 1
-Shadow.Image = "rbxassetid://6014261993" -- Textura de sombra do Roblox
-Shadow.ImageColor3 = Color3.fromRGB(0, 0, 0)
-Shadow.ImageTransparency = 0.6
-Shadow.ScaleType = Enum.ScaleType.Slice
-Shadow.SliceCenter = Rect.new(49, 49, 450, 450)
-Shadow.Parent = ScreenGui
-Shadow.Visible = true
-
 local Panel = Instance.new("Frame")
 Panel.Name = "Panel"
 Panel.Size = UDim2.fromOffset(CONFIG.PanelSize.X, CONFIG.PanelSize.Y)
-Panel.Position = UDim2.new(0.5, -110, 0.5, -140)
+Panel.Position = UDim2.new(0.5, -115, 0.5, -145)
 Panel.BackgroundColor3 = CONFIG.PanelColor
 Panel.BorderSizePixel = 0
 Panel.Active = true
 Panel.Parent = ScreenGui
 
 local PanelCorner = Instance.new("UICorner")
-PanelCorner.CornerRadius = UDim.new(0, 12) -- Bordas mais arredondadas
+PanelCorner.CornerRadius = UDim.new(0, 12)
 PanelCorner.Parent = Panel
 
 local PanelStroke = Instance.new("UIStroke")
-PanelStroke.Color = CONFIG.AccentColor
+PanelStroke.Color = Color3.fromRGB(45, 45, 55)
 PanelStroke.Thickness = 1
-PanelStroke.Transparency = 0.6
 PanelStroke.Parent = Panel
 
--- Atualiza posição da sombra junto com o painel
-Panel:GetPropertyChangedSignal("Position"):Connect(function()
-    Shadow.Position = UDim2.new(0.5, Panel.Position.X.Offset, 0.5, Panel.Position.Y.Offset)
-end)
-
 -- ============================================================
--- HEADER E DRAG
+-- HEADER (Estilo Discord)
 -- ============================================================
 local Header = Instance.new("Frame")
 Header.Name = "Header"
-Header.Size = UDim2.new(1, 0, 0, 40)
+Header.Size = UDim2.new(1, 0, 0, 45)
 Header.BackgroundColor3 = CONFIG.HeaderColor
 Header.BorderSizePixel = 0
 Header.Parent = Panel
@@ -91,16 +70,23 @@ local HeaderCorner = Instance.new("UICorner")
 HeaderCorner.CornerRadius = UDim.new(0, 12)
 HeaderCorner.Parent = Header
 
-local HeaderCover = Instance.new("Frame")
-HeaderCover.Size = UDim2.new(1, 0, 0, 10)
-HeaderCover.Position = UDim2.new(0, 0, 1, -10)
-HeaderCover.BackgroundColor3 = CONFIG.HeaderColor
-HeaderCover.BorderSizePixel = 0
-HeaderCover.Parent = Header
+-- Linha de destaque colorida no topo
+local HeaderAccent = Instance.new("Frame")
+HeaderAccent.Name = "AccentLine"
+HeaderAccent.Size = UDim2.new(1, -24, 0, 3)
+HeaderAccent.Position = UDim2.new(0, 12, 0, 0)
+HeaderAccent.BackgroundColor3 = CONFIG.AccentColor
+HeaderAccent.BorderSizePixel = 0
+HeaderAccent.Parent = Header
 
+local AccentCorner = Instance.new("UICorner")
+AccentCorner.CornerRadius = UDim.new(1, 0)
+AccentCorner.Parent = HeaderAccent
+
+-- Título
 local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, -20, 1, 0)
-Title.Position = UDim2.new(0, 15, 0, 0)
+Title.Size = UDim2.new(1, -24, 1, 0)
+Title.Position = UDim2.new(0, 16, 0, 5)
 Title.BackgroundTransparency = 1
 Title.Text = "Voleibol 🏐"
 Title.TextColor3 = CONFIG.TextColor
@@ -109,7 +95,9 @@ Title.Font = Enum.Font.GothamBold
 Title.TextXAlignment = Enum.TextXAlignment.Left
 Title.Parent = Header
 
--- Drag logic
+-- ============================================================
+-- DRAG DO PAINEL
+-- ============================================================
 local dragging = false
 local dragStart = nil
 local startPos = nil
@@ -140,26 +128,26 @@ end)
 -- ============================================================
 local DistanceContainer = Instance.new("Frame")
 DistanceContainer.Name = "DistanceContainer"
-DistanceContainer.Size = UDim2.new(1, -30, 0, 50)
-DistanceContainer.Position = UDim2.new(0, 15, 0, 120)
+DistanceContainer.Size = UDim2.new(1, -32, 0, 45)
+DistanceContainer.Position = UDim2.new(0, 16, 0, 125)
 DistanceContainer.BackgroundTransparency = 1
 DistanceContainer.Visible = false
 DistanceContainer.Parent = Panel
 
 local ValueLabel = Instance.new("TextLabel")
-ValueLabel.Size = UDim2.new(1, 0, 0, 18)
+ValueLabel.Size = UDim2.new(1, 0, 0, 16)
 ValueLabel.Position = UDim2.new(0, 0, 0, 0)
 ValueLabel.BackgroundTransparency = 1
 ValueLabel.Text = "Distância: 0.5 studs"
 ValueLabel.TextColor3 = CONFIG.AccentColor
-ValueLabel.TextSize = 14
+ValueLabel.TextSize = 13
 ValueLabel.Font = Enum.Font.GothamBold
 ValueLabel.TextXAlignment = Enum.TextXAlignment.Left
 ValueLabel.Parent = DistanceContainer
 
 local SliderBg = Instance.new("Frame")
-SliderBg.Size = UDim2.new(1, 0, 0, 8)
-SliderBg.Position = UDim2.new(0, 0, 0, 32)
+SliderBg.Size = UDim2.new(1, 0, 0, 6)
+SliderBg.Position = UDim2.new(0, 0, 0, 28)
 SliderBg.BackgroundColor3 = CONFIG.ToggleOffColor
 SliderBg.BorderSizePixel = 0
 SliderBg.Parent = DistanceContainer
@@ -179,8 +167,8 @@ SliderFillCorner.CornerRadius = UDim.new(1, 0)
 SliderFillCorner.Parent = SliderFill
 
 local SliderKnob = Instance.new("Frame")
-SliderKnob.Size = UDim2.new(0, 16, 0, 16)
-SliderKnob.Position = UDim2.new(0.5 / CONFIG.MaxDistance, -8, 0.5, -8)
+SliderKnob.Size = UDim2.new(0, 14, 0, 14)
+SliderKnob.Position = UDim2.new(0.5 / CONFIG.MaxDistance, -7, 0.5, -7)
 SliderKnob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
 SliderKnob.BorderSizePixel = 0
 SliderKnob.ZIndex = 5
@@ -196,8 +184,8 @@ SliderKnobStroke.Thickness = 2
 SliderKnobStroke.Parent = SliderKnob
 
 local SliderHitbox = Instance.new("TextButton")
-SliderHitbox.Size = UDim2.new(1, 0, 0, 24)
-SliderHitbox.Position = UDim2.new(0, 0, 0.5, -12)
+SliderHitbox.Size = UDim2.new(1, 0, 0, 20)
+SliderHitbox.Position = UDim2.new(0, 0, 0.5, -10)
 SliderHitbox.BackgroundTransparency = 1
 SliderHitbox.Text = ""
 SliderHitbox.ZIndex = 10
@@ -208,9 +196,9 @@ SliderHitbox.Parent = SliderBg
 -- ============================================================
 local LogContainer = Instance.new("ScrollingFrame")
 LogContainer.Name = "LogContainer"
-LogContainer.Size = UDim2.new(1, -30, 0, 85)
-LogContainer.Position = UDim2.new(0, 15, 0, 180)
-LogContainer.BackgroundColor3 = Color3.fromRGB(12, 12, 16)
+LogContainer.Size = UDim2.new(1, -32, 0, 80)
+LogContainer.Position = UDim2.new(0, 16, 0, 195)
+LogContainer.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
 LogContainer.BorderSizePixel = 0
 LogContainer.ScrollBarThickness = 2
 LogContainer.ScrollBarImageColor3 = CONFIG.AccentColor
@@ -218,21 +206,16 @@ LogContainer.CanvasSize = UDim2.new(0, 0, 0, 0)
 LogContainer.Parent = Panel
 
 local LogCorner = Instance.new("UICorner")
-LogCorner.CornerRadius = UDim.new(0, 8)
+LogCorner.CornerRadius = UDim.new(0, 6)
 LogCorner.Parent = LogContainer
-
-local LogStroke = Instance.new("UIStroke")
-LogStroke.Color = Color3.fromRGB(40, 40, 50)
-LogStroke.Thickness = 1
-LogStroke.Parent = LogContainer
 
 local LogLayout = Instance.new("UIListLayout")
 LogLayout.SortOrder = Enum.SortOrder.LayoutOrder
-LogLayout.Padding = UDim.new(0, 4)
+LogLayout.Padding = UDim.new(0, 3)
 LogLayout.Parent = LogContainer
 
 local LogPadding = Instance.new("UIPadding")
-LogPadding.PaddingTop = UDim.new(0, 6)
+LogPadding.PaddingTop = UDim.new(0, 5)
 LogPadding.PaddingLeft = UDim.new(0, 8)
 LogPadding.Parent = LogContainer
 
@@ -242,8 +225,8 @@ local function AddLog(text, color)
     logMsg.BackgroundTransparency = 1
     logMsg.Text = "> " .. text
     logMsg.TextColor3 = color or CONFIG.TextSecondary
-    logMsg.TextSize = 12
-    logMsg.Font = Enum.Font.Code
+    logMsg.TextSize = 11
+    logMsg.Font = Enum.Font.GothamMedium
     logMsg.TextXAlignment = Enum.TextXAlignment.Left
     logMsg.Parent = LogContainer
     
@@ -254,12 +237,12 @@ local function AddLog(text, color)
 end
 
 -- ============================================================
--- FUNÇÃO CRIAR TOGGLE PREMIUM
+-- FUNÇÃO CRIAR TOGGLE MODERNO
 -- ============================================================
 local function CreateToggle(parent, text, positionY, callback)
     local Row = Instance.new("Frame")
-    Row.Size = UDim2.new(1, -30, 0, 30)
-    Row.Position = UDim2.new(0, 15, 0, positionY)
+    Row.Size = UDim2.new(1, -32, 0, 30)
+    Row.Position = UDim2.new(0, 16, 0, positionY)
     Row.BackgroundTransparency = 1
     Row.Parent = parent
 
@@ -268,14 +251,14 @@ local function CreateToggle(parent, text, positionY, callback)
     Label.BackgroundTransparency = 1
     Label.Text = text
     Label.TextColor3 = CONFIG.TextColor
-    Label.TextSize = 15
-    Label.Font = Enum.Font.GothamBold -- Fonte mais grossa e moderna
+    Label.TextSize = 14
+    Label.Font = Enum.Font.GothamMedium
     Label.TextXAlignment = Enum.TextXAlignment.Left
     Label.Parent = Row
 
     local ToggleBtn = Instance.new("TextButton")
-    ToggleBtn.Size = UDim2.new(0, 45, 0, 24)
-    ToggleBtn.Position = UDim2.new(1, -45, 0.5, -12)
+    ToggleBtn.Size = UDim2.new(0, 42, 0, 22)
+    ToggleBtn.Position = UDim2.new(1, -42, 0.5, -11)
     ToggleBtn.BackgroundColor3 = CONFIG.ToggleOffColor
     ToggleBtn.BorderSizePixel = 0
     ToggleBtn.Text = ""
@@ -283,12 +266,12 @@ local function CreateToggle(parent, text, positionY, callback)
     ToggleBtn.Parent = Row
 
     local ToggleCorner = Instance.new("UICorner")
-    ToggleCorner.CornerRadius = UDim.new(0, 12)
+    ToggleCorner.CornerRadius = UDim.new(0, 11)
     ToggleCorner.Parent = ToggleBtn
 
     local Knob = Instance.new("Frame")
-    Knob.Size = UDim2.new(0, 18, 0, 18)
-    Knob.Position = UDim2.new(0, 3, 0.5, -9)
+    Knob.Size = UDim2.new(0, 16, 0, 16)
+    Knob.Position = UDim2.new(0, 3, 0.5, -8)
     Knob.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
     Knob.BorderSizePixel = 0
     Knob.Parent = ToggleBtn
@@ -302,11 +285,11 @@ local function CreateToggle(parent, text, positionY, callback)
     local function setState(newState, animate)
         state = newState
         local targetColor = state and CONFIG.ToggleOnColor or CONFIG.ToggleOffColor
-        local targetPos = state and UDim2.new(1, -21, 0.5, -9) or UDim2.new(0, 3, 0.5, -9)
+        local targetPos = state and UDim2.new(1, -19, 0.5, -8) or UDim2.new(0, 3, 0.5, -8)
         
         if animate then
-            TweenService:Create(ToggleBtn, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {BackgroundColor3 = targetColor}):Play()
-            TweenService:Create(Knob, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {Position = targetPos}):Play()
+            TweenService:Create(ToggleBtn, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {BackgroundColor3 = targetColor}):Play()
+            TweenService:Create(Knob, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Position = targetPos}):Play()
         else
             ToggleBtn.BackgroundColor3 = targetColor
             Knob.Position = targetPos
@@ -395,7 +378,7 @@ local function updateSliderFromX(x)
     local pct = value / CONFIG.MaxDistance
 
     SliderFill.Size = UDim2.new(pct, 0, 1, 0)
-    SliderKnob.Position = UDim2.new(pct, -8, 0.5, -8)
+    SliderKnob.Position = UDim2.new(pct, -7, 0.5, -7)
     ValueLabel.Text = "Distância: " .. string.format("%.1f", value) .. " studs"
     updateDistanceVisual()
 end
@@ -420,14 +403,14 @@ end)
 -- ============================================================
 -- CRIAÇÃO DOS TOGGLES
 -- ============================================================
-local autoSlapToggle = CreateToggle(Panel, "Auto Slap", 45, function(state)
+local autoSlapToggle = CreateToggle(Panel, "Auto Slap", 50, function(state)
     autoSlapEnabled = state
-    AddLog("Auto Slap: " .. (state and "Ligado" or "Desligado"), state and CONFIG.ToggleOnColor or CONFIG.ToggleOffColor)
+    AddLog("Auto Slap: " .. (state and "Ligado" or "Desligado"), state and CONFIG.ToggleOnColor or CONFIG.TextSecondary)
 end)
 
-local distanceToggle = CreateToggle(Panel, "Distance", 80, function(state)
+local distanceToggle = CreateToggle(Panel, "Distance", 85, function(state)
     distanceEnabled = state
-    AddLog("Distance: " .. (state and "Ligado" or "Desligado"), state and CONFIG.ToggleOnColor or CONFIG.ToggleOffColor)
+    AddLog("Distance: " .. (state and "Ligado" or "Desligado"), state and CONFIG.ToggleOnColor or CONFIG.TextSecondary)
     
     if distanceEnabled then
         DistanceContainer.Visible = true
