@@ -5,7 +5,7 @@
 --// ============================================
 
 local SITE_URL = "https://pl-key-system.guizinz-creator-scripts.workers.dev"
-local MAIN_SCRIPT_URL = "https://raw.githubusercontent.com/guilhermersantoxavier2-cell/R7-FREE/refs/heads/main/main.lua"
+local MAIN_SCRIPT_URL = "https://raw.githubusercontent.com/r7scripts/voleibol-/refs/heads/main/main.lua"
 local KEY_FILE = "PL_KeySystem.key"
 local MAIN_SCRIPT_CACHE = "PL_MainScript.lua"
 
