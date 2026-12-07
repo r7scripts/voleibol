@@ -5,7 +5,7 @@
 --// ============================================
 
 local SITE_URL = "https://pl-key-system.guizinz-creator-scripts.workers.dev"
-local MAIN_SCRIPT_URL = "https://raw.githubusercontent.com/r7scripts/voleibol/refs/heads/main/loader.lua"
+local MAIN_SCRIPT_URL = "https://raw.githubusercontent.com/guilhermersantoxavier2-cell/R7-FREE/refs/heads/main/main.lua"
 local KEY_FILE = "PL_KeySystem.key"
 local MAIN_SCRIPT_CACHE = "PL_MainScript.lua"
 
@@ -104,57 +104,57 @@ end
 --// ============================================
 
 local function iniciarSeuScript()
-    if type(loadstring) ~= "function" and type(load) ~= "function" then
+    if type(loadstring) ~= "function" then
         warn("[KeyPanel] Executor sem suporte a loadstring.")
         return
     end
 
-    local carregarString = loadstring or load
-    local corpo = carregarMainScriptDoCache()
-
-    if not corpo then
-        if type(enviarRequisicao) ~= "function" then
-            warn("[KeyPanel] Executor sem suporte a HTTP e sem cache local.")
-            return
-        end
-
-        local sucesso, resposta = pcall(function()
-            return enviarRequisicao({
-                Url = MAIN_SCRIPT_URL,
-                Method = "GET"
-            })
-        end)
-
-        if not sucesso or type(resposta) ~= "table" then
-            warn("[KeyPanel] Falha ao baixar o script principal.")
-            return
-        end
-
-        corpo = resposta.Body or ""
-
-        if #corpo < 100 then
-            warn("[KeyPanel] Script principal veio vazio ou inválido.")
-            return
-        end
-
-        salvarMainScript(corpo)
-    end
-
-    local funcao, erro = carregarString(corpo)
-
-    if not funcao then
-        apagarMainScriptCache()
-        warn("[KeyPanel] Erro ao compilar o script principal: " .. tostring(erro))
+    if type(enviarRequisicao) ~= "function" then
+        warn("[KeyPanel] Executor sem suporte a requisições HTTP.")
         return
     end
 
-    local ok, err = pcall(funcao)
+    -- Sempre consulta a URL atual; não reutiliza o cache antigo.
+    local sucesso, resposta = pcall(function()
+        return enviarRequisicao({
+            Url = MAIN_SCRIPT_URL,
+            Method = "GET"
+        })
+    end)
 
-    if not ok then
-        warn("[KeyPanel] Erro ao executar o script principal: " .. tostring(err))
-    else
-        print("[KeyPanel] Script principal executado com sucesso!")
+    if not sucesso or type(resposta) ~= "table" then
+        warn("[KeyPanel] Falha ao baixar o script da URL configurada.")
+        return
     end
+
+    local status = tonumber(resposta.StatusCode or resposta.Status or 0) or 0
+    if status < 200 or status >= 300 then
+        warn("[KeyPanel] O servidor retornou HTTP " .. tostring(status) .. ".")
+        return
+    end
+
+    local corpo = resposta.Body or resposta.body or ""
+    if type(corpo) ~= "string" or #corpo < 100 then
+        warn("[KeyPanel] O conteúdo recebido está vazio ou parece inválido.")
+        return
+    end
+
+    -- Atualiza o cache apenas como cópia; ele não será usado nesta execução.
+    salvarMainScript(corpo)
+
+    local funcao, erro = loadstring(corpo)
+    if not funcao then
+        warn("[KeyPanel] Erro ao compilar o script: " .. tostring(erro))
+        return
+    end
+
+    local ok, erroExecucao = pcall(funcao)
+    if not ok then
+        warn("[KeyPanel] Erro ao executar o script: " .. tostring(erroExecucao))
+        return
+    end
+
+    print("[KeyPanel] Script da URL atual executado com sucesso!")
 end
 
 --// ============================================
