@@ -5,7 +5,7 @@
     pois depende de game:HttpGet e loadstring
 ]]
 
-local URL = "https://raw.githubusercontent.com/guilhermersantoxavier2-cell/R7FLOW-EVENT/refs/heads/main/main.lua"
+local URL = "https://raw.githubusercontent.com/r7scripts/voleibol-/refs/heads/main/keysysten.lua"
 
 -- Função para pegar o source com fallbacks (diferentes executores)
 local function fetchScript(url)
